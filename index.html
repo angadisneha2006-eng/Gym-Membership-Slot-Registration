@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gym Membership &amp; Slot Registration System</title>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Admin Login View -->
+    <section id="login-view" class="login-wrapper">
+        <div class="login-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <div class="brand-badge" style="margin-bottom:0;">GYM ADMIN PORTAL</div>
+                <a href="user.html" style="font-size:13px;font-weight:600;color:#2563eb;text-decoration:none;">Member Login &rarr;</a>
+            </div>
+            <h1>Gym Membership &amp; Slot Registration</h1>
+            <p class="subtitle">Sign in with your administrator account to manage members, plans, slots, bookings, payments, and categorize user selections.</p>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-username">Username or Email</label>
+                    <input type="text" id="login-username" placeholder="e.g. admin" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Main Admin Dashboard View -->
+    <div id="app-view" class="app-shell hidden">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-row">
+                    <div class="logo-mark">G</div>
+                    <div>
+                        <h2>GymPulse</h2>
+                        <span id="admin-name-label" class="admin-badge">Admin</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-tab="members">
+                    <span class="nav-icon">&#9786;</span> 1. Members
+                </button>
+                <button class="nav-btn" data-tab="selections">
+                    <span class="nav-icon">&#9881;</span> 1.1 User Requests
+                </button>
+                <button class="nav-btn" data-tab="memberships">
+                    <span class="nav-icon">&#9733;</span> 2. Plans &amp; Memberships
+                </button>
+                <button class="nav-btn" data-tab="slots">
+                    <span class="nav-icon">&#9201;</span> 3. Workout Slots
+                </button>
+                <button class="nav-btn" data-tab="bookings">
+                    <span class="nav-icon">&#10003;</span> 3.1 Slot Bookings
+                </button>
+                <button class="nav-btn" data-tab="payments">
+                    <span class="nav-icon">&#8377;</span> 4. Payments
+                </button>
+                <button class="nav-btn" data-tab="reports">
+                    <span class="nav-icon">&#9635;</span> 5. Reports &amp; Overview
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="logout-btn" class="btn btn-danger btn-full">Logout</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <!-- 1. Reports & Overview Tab -->
+            <section id="tab-reports" class="tab-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Reports &amp; Overview</h2>
+                        <p class="panel-sub">Live summary of your gym memberships, workout slots, and revenue.</p>
+                    </div>
+                    <button class="btn btn-secondary" onclick="loadReports()">Refresh Reports</button>
+                </div>
+
+                <div class="stats-grid" id="report-cards">
+                    <div class="stat-card accent-blue"><span>Total Members</span><strong id="rep-total-members">0</strong></div>
+                    <div class="stat-card accent-green"><span>Active Memberships</span><strong id="rep-active-ms">0</strong></div>
+                    <div class="stat-card accent-red"><span>Expired Memberships</span><strong id="rep-expired-ms">0</strong></div>
+                    <div class="stat-card accent-indigo"><span>Today's Bookings</span><strong id="rep-today-bookings">0</strong></div>
+                    <div class="stat-card accent-amber"><span>Confirmed Bookings</span><strong id="rep-conf-bookings">0</strong></div>
+                    <div class="stat-card accent-emerald"><span>Completed Revenue</span><strong id="rep-revenue">0.00</strong></div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>Memberships by Plan</h3>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Plan</th><th>Price</th><th>Total</th><th>Active</th></tr>
+                                </thead>
+                                <tbody id="rep-plan-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>Bookings by Workout Slot</h3>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Slot</th><th>Time</th><th>Capacity</th><th>Confirmed</th></tr>
+                                </thead>
+                                <tbody id="rep-slot-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2 mt-16">
+                    <div class="card">
+                        <h3>Active Memberships Report</h3>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Member</th><th>Plan</th><th>Expiry Date</th></tr>
+                                </thead>
+                                <tbody id="rep-active-list"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>Expired Memberships Report</h3>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Member</th><th>Plan</th><th>Expired On</th></tr>
+                                </thead>
+                                <tbody id="rep-expired-list"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-16">
+                    <h3>Pending Payments Report</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Payment ID</th><th>Member</th><th>Amount</th><th>Method</th><th>Date</th></tr>
+                            </thead>
+                            <tbody id="rep-pending-pay-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Admin Categorize User Selections Tab -->
+            <section id="tab-selections" class="tab-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>User Fitness Selections &amp; Categorization</h2>
+                        <p class="panel-sub">Categorize user requests into Only Gym, Only Zumba, Gym + Zumba, Yoga, or Cardio.</p>
+                    </div>
+                    <div class="inline-search">
+                        <select id="sel-filter-cat" onchange="loadFitnessSelections()">
+                            <option value="">All Categories</option>
+                            <option value="Only Gym">Only Gym</option>
+                            <option value="Only Zumba">Only Zumba</option>
+                            <option value="Gym + Zumba">Gym + Zumba</option>
+                            <option value="Yoga">Yoga</option>
+                            <option value="Cardio">Cardio</option>
+                        </select>
+                        <button class="btn btn-secondary" onclick="loadFitnessSelections()">Refresh</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>User</th>
+                                    <th>Category &amp; Style</th>
+                                    <th>Plan &amp; Price</th>
+                                    <th>Slot &amp; Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="selections-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Members Tab (Self-registered via User Portal) -->
+            <section id="tab-members" class="tab-panel active">
+                <div class="panel-header">
+                    <div>
+                        <h2>Member Management</h2>
+                        <p class="panel-sub">Members register via the User Portal. Search, edit, or delete member records here.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header-inline">
+                        <h3>Registered Members</h3>
+                        <div class="inline-search">
+                            <input type="text" id="member-search" placeholder="Search by ID, name, email, phone...">
+                            <button class="btn btn-secondary" onclick="loadMembers()">Search</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="members-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. Plans & Memberships Tab (Months Only + Auto 1000/month) -->
+            <section id="tab-memberships" class="tab-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Plans &amp; Memberships</h2>
+                        <p class="panel-sub">Create plans in months (1 Month = ₹1,000, auto-multiplied) and assign subscriptions.</p>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 id="plan-form-title">Create Membership Plan</h3>
+                        <form id="plan-form">
+                            <input type="hidden" id="plan-edit-id">
+                            <div class="form-group">
+                                <label for="p-name">Plan Name</label>
+                                <input type="text" id="p-name" placeholder="e.g. Monthly Standard" required>
+                            </div>
+                            <div class="grid-2-tight">
+                                <div class="form-group">
+                                    <label for="p-months">Duration (Months)</label>
+                                    <input type="number" id="p-months" min="1" max="60" value="1" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="p-price">Price (₹1,000 / Month)</label>
+                                    <input type="number" id="p-price" min="0" step="0.01" value="1000" required>
+                                </div>
+                            </div>
+                            <div class="form-group checkbox-row">
+                                <input type="checkbox" id="p-active" checked>
+                                <label for="p-active">Plan is Active</label>
+                            </div>
+                            <div class="btn-row">
+                                <button type="submit" class="btn btn-primary" id="plan-submit-btn">Create Plan</button>
+                                <button type="button" class="btn btn-secondary hidden" id="plan-cancel-edit">Cancel Edit</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h3>Assign Membership to Member</h3>
+                        <form id="assign-form">
+                            <div class="form-group">
+                                <label for="a-member">Select Member</label>
+                                <select id="a-member" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="a-plan">Select Plan</label>
+                                <select id="a-plan" required></select>
+                            </div>
+                            <div class="grid-2-tight">
+                                <div class="form-group">
+                                    <label for="a-start">Start Date</label>
+                                    <input type="date" id="a-start" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="a-end">End Date (Auto)</label>
+                                    <input type="date" id="a-end" readonly>
+                                </div>
+                            </div>
+                            <div class="form-group checkbox-row">
+                                <input type="checkbox" id="a-replace">
+                                <label for="a-replace">Replace existing active membership if any</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Assign Membership</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card mt-16">
+                    <h3>Available Plans</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>ID</th><th>Plan Name</th><th>Duration (Months)</th><th>Price</th><th>Status</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="plans-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card mt-16">
+                    <h3>Member Subscriptions</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>ID</th><th>Member</th><th>Plan</th><th>Start Date</th><th>Expiry Date</th><th>Status</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="memberships-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. Workout Slots Tab -->
+            <section id="tab-slots" class="tab-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Workout Slot Management</h2>
+                        <p class="panel-sub">Create, edit, or delete workout slots and track daily capacity.</p>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 id="slot-form-title">Create Workout Slot</h3>
+                        <form id="slot-form">
+                            <input type="hidden" id="slot-edit-id">
+                            <div class="form-group">
+                                <label for="s-name">Slot Name</label>
+                                <input type="text" id="s-name" placeholder="e.g. Morning Zumba" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="s-desc">Description</label>
+                                <input type="text" id="s-desc" placeholder="Optional description">
+                            </div>
+                            <div class="grid-2-tight">
+                                <div class="form-group">
+                                    <label for="s-start">Start Time</label>
+                                    <input type="time" id="s-start" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="s-end">End Time</label>
+                                    <input type="time" id="s-end" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="s-cap">Max Capacity</label>
+                                <input type="number" id="s-cap" min="1" value="15" required>
+                            </div>
+                            <div class="btn-row">
+                                <button type="submit" class="btn btn-primary" id="slot-submit-btn">Create Slot</button>
+                                <button type="button" class="btn btn-secondary hidden" id="slot-cancel-edit">Cancel Edit</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header-inline">
+                            <h3>Available Slots &amp; Capacity</h3>
+                            <div class="inline-search">
+                                <input type="date" id="slot-filter-date">
+                                <button class="btn btn-secondary" onclick="loadSlots()">Check Date</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>ID</th><th>Slot</th><th>Time</th><th>Booked / Cap</th><th>Remaining</th><th>Actions</th></tr>
+                                </thead>
+                                <tbody id="slots-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. Slot Bookings Tab -->
+            <section id="tab-bookings" class="tab-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Slot Booking Management</h2>
+                        <p class="panel-sub">Book workout slots, reschedule, cancel, or delete bookings.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Book a Workout Slot</h3>
+                    <form id="booking-form">
+                        <div class="grid-2-tight">
+                            <div class="form-group">
+                                <label for="b-member">Member</label>
+                                <select id="b-member" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="b-slot">Workout Slot</label>
+                                <select id="b-slot" required></select>
+                            </div>
+                        </div>
+                        <div class="grid-2-tight">
+                            <div class="form-group">
+                                <label for="b-start-date">Start Date</label>
+                                <input type="date" id="b-start-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="b-months">Months (0 = Single/Custom)</label>
+                                <input type="number" id="b-months" min="0" max="12" value="0">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="b-end-date">End Date (Auto-updated by Months)</label>
+                            <input type="date" id="b-end-date" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Book Slot</button>
+                    </form>
+                </div>
+
+                <div class="card mt-16">
+                    <div class="card-header-inline">
+                        <h3>All Bookings</h3>
+                        <button class="btn btn-secondary" onclick="loadBookings()">Refresh</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>ID</th><th>Member</th><th>Slot (Start - End)</th><th>Booking Date</th><th>Starting Date</th><th>Ending Date</th><th>Status</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="bookings-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. Payments Tab (Auto-created from User Approvals; Edit/Filter/Delete here) -->
+            <section id="tab-payments" class="tab-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Payment Management</h2>
+                        <p class="panel-sub">Payments are automatically recorded when approving user requirements. Filter, edit status, or delete records here.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header-inline">
+                        <h3>Payment Records</h3>
+                        <div class="inline-search">
+                            <select id="pay-filter-status" onchange="loadPayments()">
+                                <option value="">All Statuses</option>
+                                <option value="completed">Completed (Paid)</option>
+                                <option value="pending">Pending</option>
+                                <option value="failed">Failed</option>
+                                <option value="refunded">Refunded</option>
+                            </select>
+                            <button class="btn btn-secondary" onclick="loadPayments()">Refresh</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>ID</th><th>Member</th><th>Amount</th><th>Method</th><th>Status</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="payments-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="edit-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-title">Edit Record</h3>
+                <button type="button" class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="modal-form">
+                <div id="modal-fields"></div>
+                <div class="btn-row mt-16">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="assets/app.js"></script>
+</body>
+</html>

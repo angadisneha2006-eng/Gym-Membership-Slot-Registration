@@ -223,7 +223,17 @@ function handleListBookings(PDO $pdo): void
 
     $sql = 'SELECT b.id, b.member_id, m.full_name AS member_name, m.email AS member_email,
                    b.slot_id, ws.slot_name, ws.start_time, ws.end_time,
-                   b.booking_date, b.status, b.created_at, b.updated_at
+                   b.booking_date, b.status, b.created_at, b.updated_at,
+                   (SELECT ms.start_date
+                    FROM memberships ms
+                    WHERE ms.member_id = b.member_id
+                    ORDER BY (ms.status = "active") DESC, ms.expiry_date DESC, ms.id DESC
+                    LIMIT 1) AS membership_start_date,
+                   (SELECT ms.expiry_date
+                    FROM memberships ms
+                    WHERE ms.member_id = b.member_id
+                    ORDER BY (ms.status = "active") DESC, ms.expiry_date DESC, ms.id DESC
+                    LIMIT 1) AS membership_expiry_date
             FROM bookings b
             INNER JOIN members m ON m.id = b.member_id
             INNER JOIN workout_slots ws ON ws.id = b.slot_id';

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GymPulse — Member Fitness Portal</title>
+    <link rel="stylesheet" href="assets/user.css">
+</head>
+<body>
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- User Auth Screen (Login / Register) -->
+    <section id="user-auth-view" class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-top">
+                <span class="user-badge">MEMBER PORTAL</span>
+                <a href="index.html" class="admin-link">Admin Login &rarr;</a>
+            </div>
+            <h1>Welcome to GymPulse</h1>
+            <p class="subtitle">Log in or register your member account to check gym tools, slot availability, and submit your fitness plan.</p>
+
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" id="tab-btn-login">User Login</button>
+                <button type="button" class="auth-tab" id="tab-btn-register">New User Register</button>
+            </div>
+
+            <!-- User Login Form -->
+            <form id="user-login-form">
+                <div class="form-group">
+                    <label for="ul-email">Email</label>
+                    <input type="email" id="ul-email" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="ul-password">Password</label>
+                    <input type="password" id="ul-password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Login as Member</button>
+            </form>
+
+            <!-- User Register Form -->
+            <form id="user-register-form" class="hidden">
+                <div class="form-group">
+                    <label for="ur-name">Full Name</label>
+                    <input type="text" id="ur-name" placeholder="Enter your full name" required>
+                </div>
+                <div class="grid-2-tight">
+                    <div class="form-group">
+                        <label for="ur-email">Email</label>
+                        <input type="email" id="ur-email" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="ur-phone">Phone</label>
+                        <input type="text" id="ur-phone" placeholder="+91-9876543210" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="ur-address">Address</label>
+                    <input type="text" id="ur-address" placeholder="Your city / address" required>
+                </div>
+                <div class="form-group">
+                    <label for="ur-password">Password (min 6 characters)</label>
+                    <input type="password" id="ur-password" minlength="6" placeholder="Create a password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Register &amp; Continue</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Logged-In User Dashboard -->
+    <div id="user-dashboard" class="user-shell hidden">
+        <header class="user-topbar">
+            <div class="brand-left">
+                <div class="logo-dot">G</div>
+                <div>
+                    <h2>GymPulse Member Portal</h2>
+                    <span id="user-welcome-label">Welcome</span>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <a href="index.html" class="btn btn-outline btn-sm">Admin Portal</a>
+                <button id="user-logout-btn" class="btn btn-danger btn-sm">Logout</button>
+            </div>
+        </header>
+
+        <main class="user-main">
+            <div class="grid-2">
+                <!-- Left: Select Fitness Needs & Submit to Admin -->
+                <div class="card">
+                    <h3>1. Select Membership Plan &amp; Requirements</h3>
+                    <p class="hint">Your membership plan and slot preference are sent directly to the Admin for approval &amp; payment confirmation.</p>
+                    <form id="user-fitness-form">
+                        <div class="form-group">
+                            <label for="u-category">Program Category</label>
+                            <select id="u-category" required>
+                                <option value="Only Gym">Only Gym (Always Available)</option>
+                                <option value="Only Zumba">Only Zumba (Morning &amp; Evening Only)</option>
+                                <option value="Gym + Zumba">Gym + Zumba (Morning Only)</option>
+                                <option value="Yoga">Yoga (Morning Only)</option>
+                                <option value="Cardio">Cardio (Always Available)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="u-style">Training Style</label>
+                            <select id="u-style">
+                                <option value="General Fitness">General Fitness (Always Available)</option>
+                                <option value="Fat Loss">Fat Loss (Always Available)</option>
+                                <option value="Strength Training">Strength Training (Always Available)</option>
+                                <option value="HIIT">HIIT (Always Available)</option>
+                                <option value="Functional Training">Functional Training (Always Available)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="u-plan-select">Membership Plan (Quick Select)</label>
+                            <select id="u-plan-select">
+                                <option value="1">1 Month Plan — ₹1,000</option>
+                                <option value="2">2 Months Plan — ₹2,000</option>
+                                <option value="3">3 Months Plan — ₹3,000</option>
+                                <option value="6">6 Months Plan — ₹6,000</option>
+                                <option value="12">12 Months Plan — ₹12,000</option>
+                            </select>
+                        </div>
+
+                        <div class="grid-2-tight">
+                            <div class="form-group">
+                                <label for="u-months">Duration (Months)</label>
+                                <input type="number" id="u-months" min="1" max="36" value="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="u-price">Total Price (₹1,000 / Month)</label>
+                                <input type="text" id="u-price" value="₹1,000" readonly>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="u-est-expiry">Estimated Membership Expiry Date</label>
+                            <input type="text" id="u-est-expiry" readonly>
+                        </div>
+
+                        <div class="grid-2-tight">
+                            <div class="form-group">
+                                <label for="u-slot-time">Preferred Time Window</label>
+                                <select id="u-slot-time" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="u-booking-date">Booking Date</label>
+                                <input type="date" id="u-booking-date" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="u-slot-id">Select Booking Slot (Optional)</label>
+                            <select id="u-slot-id">
+                                <option value="">-- Any available slot in selected window --</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-full">Submit Plan &amp; Slot Requirement</button>
+                    </form>
+                </div>
+
+                <!-- Right: Live Slot & Tools Availability -->
+                <div>
+                    <div class="card">
+                        <div class="card-header-inline">
+                            <h3>2. Slot Availability</h3>
+                            <input type="date" id="u-avail-date" style="width:auto;">
+                        </div>
+                        <div id="u-rule-banner" class="rule-banner"></div>
+                        <div id="u-windows-grid" class="windows-grid"></div>
+
+                        <h4 class="sub-heading">Live Workout Slots</h4>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Slot</th><th>Time</th><th>Booked / Cap</th><th>Remaining</th></tr>
+                                </thead>
+                                <tbody id="u-slots-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card mt-16">
+                        <h3>3. Gym Tools &amp; Equipment Availability</h3>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Tool / Equipment</th><th>Category</th><th>Availability</th><th>Status</th></tr>
+                                </thead>
+                                <tbody id="u-tools-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- My Active Membership & Booked Slots -->
+            <div id="my-membership-banner" class="rule-banner mt-16 hidden"></div>
+
+            <!-- My Submitted Requirements -->
+            <div class="card mt-16">
+                <div class="card-header-inline">
+                    <h3>4. My Submitted Requirements &amp; Expiry</h3>
+                    <button class="btn btn-outline-dark btn-sm" onclick="loadMySelections()">Refresh</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Category &amp; Style</th>
+                                <th>Membership Plan &amp; Price</th>
+                                <th>Membership Expiry</th>
+                                <th>Preferred Slot</th>
+                                <th>Admin Tag</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="my-selections-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- My Confirmed Slot Bookings -->
+            <div class="card mt-16">
+                <h3>5. My Booked Workout Slots</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Slot &amp; Time</th>
+                                <th>Booking Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="my-bookings-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="assets/user.js"></script>
+</body>
+</html>

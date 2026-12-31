@@ -46,13 +46,37 @@ function handleMembershipReport(PDO $pdo): void
     );
     $expiringSoon = $expiringStmt->fetchAll();
 
+    $activeListStmt = $pdo->query(
+        'SELECT m.id AS membership_id, mem.id AS member_id, mem.full_name AS member_name,
+                mem.phone, mp.plan_name, m.start_date, m.expiry_date
+         FROM memberships m
+         INNER JOIN members mem ON mem.id = m.member_id
+         INNER JOIN membership_plans mp ON mp.id = m.plan_id
+         WHERE m.status = "active" AND m.expiry_date >= CURDATE()
+         ORDER BY m.expiry_date ASC'
+    );
+    $activeList = $activeListStmt->fetchAll();
+
+    $expiredListStmt = $pdo->query(
+        'SELECT m.id AS membership_id, mem.id AS member_id, mem.full_name AS member_name,
+                mem.phone, mp.plan_name, m.start_date, m.expiry_date
+         FROM memberships m
+         INNER JOIN members mem ON mem.id = m.member_id
+         INNER JOIN membership_plans mp ON mp.id = m.plan_id
+         WHERE m.status = "expired" OR (m.status = "active" AND m.expiry_date < CURDATE())
+         ORDER BY m.expiry_date DESC'
+    );
+    $expiredList = $expiredListStmt->fetchAll();
+
     sendSuccess('Membership report generated successfully.', [
-        'total_members'          => $totalMembers,
-        'active_memberships'     => (int) ($statusCounts['active_count'] ?? 0),
-        'expired_memberships'    => (int) ($statusCounts['expired_count'] ?? 0),
-        'cancelled_memberships'  => (int) ($statusCounts['cancelled_count'] ?? 0),
-        'memberships_by_plan'    => $byPlan,
-        'expiring_in_next_7days' => $expiringSoon,
+        'total_members'            => $totalMembers,
+        'active_memberships'       => (int) ($statusCounts['active_count'] ?? 0),
+        'expired_memberships'      => (int) ($statusCounts['expired_count'] ?? 0),
+        'cancelled_memberships'    => (int) ($statusCounts['cancelled_count'] ?? 0),
+        'memberships_by_plan'      => $byPlan,
+        'expiring_in_next_7days'   => $expiringSoon,
+        'active_memberships_list'  => $activeList,
+        'expired_memberships_list' => $expiredList,
     ]);
 }
 
@@ -128,6 +152,16 @@ function handlePaymentReport(PDO $pdo): void
     );
     $byMethod = $byMethodStmt->fetchAll();
 
+    $pendingListStmt = $pdo->query(
+        'SELECT p.id AS payment_id, p.member_id, mem.full_name AS member_name, mem.phone,
+                p.amount, p.payment_method, p.payment_date, p.notes
+         FROM payments p
+         INNER JOIN members mem ON mem.id = p.member_id
+         WHERE p.payment_status = "pending"
+         ORDER BY p.payment_date DESC'
+    );
+    $pendingList = $pendingListStmt->fetchAll();
+
     sendSuccess('Payment report generated successfully.', [
         'total_transactions'      => (int) ($summary['total_transactions'] ?? 0),
         'total_completed_revenue' => (float) ($summary['total_completed_revenue'] ?? 0),
@@ -135,5 +169,6 @@ function handlePaymentReport(PDO $pdo): void
         'total_refunded_amount'   => (float) ($summary['total_refunded_amount'] ?? 0),
         'breakdown_by_status'     => $byStatus,
         'completed_by_method'     => $byMethod,
+        'pending_payments_list'   => $pendingList,
     ]);
 }

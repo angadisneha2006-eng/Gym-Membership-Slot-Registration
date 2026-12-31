@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS `members` (
     `email` VARCHAR(100) NOT NULL,
     `phone` VARCHAR(20) NOT NULL,
     `address` TEXT NOT NULL,
+    `password_hash` VARCHAR(255) NULL,
     `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
@@ -152,4 +153,31 @@ CREATE TABLE IF NOT EXISTS `payments` (
     CONSTRAINT `fk_payments_membership`
         FOREIGN KEY (`membership_id`) REFERENCES `memberships` (`id`)
         ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 8. User Fitness Selections Table
+-- Stores user fitness preferences (category, training style, muscle groups,
+-- duration in months, auto-calculated price) for admin categorization.
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `user_fitness_selections` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `member_name` VARCHAR(100) NOT NULL,
+    `email` VARCHAR(100) NOT NULL,
+    `phone` VARCHAR(20) NOT NULL,
+    `category` ENUM('Only Gym', 'Only Zumba', 'Gym + Zumba', 'Yoga', 'Cardio') NOT NULL,
+    `training_style` VARCHAR(100) NULL,
+    `muscle_groups` VARCHAR(255) NULL,
+    `duration_months` INT UNSIGNED NOT NULL DEFAULT 1,
+    `calculated_price` DECIMAL(10, 2) NOT NULL,
+    `preferred_slot_time` VARCHAR(50) NOT NULL,
+    `slot_id` INT UNSIGNED NULL,
+    `booking_date` DATE NULL,
+    `admin_category_tag` VARCHAR(100) NULL,
+    `status` ENUM('pending', 'categorized', 'approved') NOT NULL DEFAULT 'pending',
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_fitness_category` (`category`),
+    KEY `idx_fitness_status` (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

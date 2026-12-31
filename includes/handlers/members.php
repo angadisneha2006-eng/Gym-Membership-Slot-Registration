@@ -81,15 +81,18 @@ function handleListMembers(PDO $pdo): void
 
     if ($search !== '') {
         $like = '%' . $search . '%';
+        $exactId = ctype_digit($search) ? (int) $search : 0;
         $stmt = $pdo->prepare(
             'SELECT id, full_name, email, phone, address, created_at, updated_at
              FROM members
-             WHERE full_name LIKE :search_name
+             WHERE id = :exact_id
+                OR full_name LIKE :search_name
                 OR email LIKE :search_email
                 OR phone LIKE :search_phone
              ORDER BY id DESC'
         );
         $stmt->execute([
+            ':exact_id'     => $exactId,
             ':search_name'  => $like,
             ':search_email' => $like,
             ':search_phone' => $like,

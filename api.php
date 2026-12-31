@@ -17,6 +17,8 @@ require_once __DIR__ . '/includes/handlers/slots.php';
 require_once __DIR__ . '/includes/handlers/bookings.php';
 require_once __DIR__ . '/includes/handlers/payments.php';
 require_once __DIR__ . '/includes/handlers/reports.php';
+require_once __DIR__ . '/includes/handlers/fitness.php';
+require_once __DIR__ . '/includes/handlers/user_auth.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -234,6 +236,63 @@ try {
         case 'report_payments':
             requireMethod($method, ['GET']);
             handlePaymentReport($pdo);
+            break;
+
+        // User Interface: Availability, Tools & Fitness Selections
+        case 'public_availability':
+            requireMethod($method, ['GET']);
+            handlePublicAvailability($pdo);
+            break;
+
+        case 'submit_fitness_selection':
+            requireMethod($method, ['POST']);
+            handleSubmitFitnessSelection($pdo);
+            break;
+
+        case 'list_fitness_selections':
+            requireMethod($method, ['GET']);
+            handleListFitnessSelections($pdo);
+            break;
+
+        case 'categorize_fitness_selection':
+            requireMethod($method, ['PUT', 'POST']);
+            handleCategorizeFitnessSelection($pdo);
+            break;
+
+        case 'approve_fitness_selection':
+            requireMethod($method, ['POST']);
+            handleApproveFitnessSelection($pdo);
+            break;
+
+        case 'delete_fitness_selection':
+            requireMethod($method, ['DELETE', 'POST']);
+            handleDeleteFitnessSelection($pdo);
+            break;
+
+        // Independent User Auth & History
+        case 'user_register':
+            requireMethod($method, ['POST']);
+            handleUserRegister($pdo);
+            break;
+
+        case 'user_login':
+            requireMethod($method, ['POST']);
+            handleUserLogin($pdo);
+            break;
+
+        case 'user_status':
+            requireMethod($method, ['GET']);
+            handleUserStatus();
+            break;
+
+        case 'user_logout':
+            requireMethod($method, ['POST']);
+            handleUserLogout();
+            break;
+
+        case 'my_fitness_selections':
+            requireMethod($method, ['GET']);
+            handleMyFitnessSelections($pdo);
             break;
 
         default:
